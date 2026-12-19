@@ -111,6 +111,12 @@ describe("daily rotation", () => {
     expect(a).not.toEqual(b);
   });
 
+  it("uses every quiz question before any repeats", () => {
+    const seen = new Set<string>();
+    for (let d = 20800; d < 20810; d++) for (const q of dailyQuiz(d)) seen.add(q.q);
+    expect(seen.size).toBe(30);
+  });
+
   it("gives six distinct challenges and changes them the next day", () => {
     const a = dailyChallenges(20800).map((c) => c.id);
     const b = dailyChallenges(20801).map((c) => c.id);

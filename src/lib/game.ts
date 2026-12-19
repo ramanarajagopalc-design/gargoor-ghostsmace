@@ -26,7 +26,7 @@ export function dailyQuiz(day = dayNumber()): QuizQ[] {
   const n = QUIZ_POOL.length;
   const out: QuizQ[] = [];
   for (let i = 0; i < 3; i++) {
-    const q = QUIZ_POOL[(day * 5 + i * 7) % n];
+    const q = QUIZ_POOL[(day * 3 + i) % n];
     if (q) out.push(q);
   }
   return out;

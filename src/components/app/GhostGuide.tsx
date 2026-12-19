@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { resolveAiConfig } from "@/lib/ai-config";
 import { guideReply } from "@/lib/ai.functions";
-import { available, dailyChallenges, myRank, userStats, weather, zoneStats } from "@/lib/game";
+import { available, dailyChallenges, dayKey, liveWeather, myRank, userStats, weather, zoneStats } from "@/lib/game";
 import { GUIDE_TOPICS, guideAnswer } from "@/lib/guide";
 import { EAD_HOTLINE } from "@/lib/seed";
 import { setState, useStore } from "@/lib/store";
@@ -30,7 +30,7 @@ const ACTION_LABEL: Record<string, string> = {
 
 function context(s: AppState): string {
   const st = userStats(s);
-  const w = weather();
+  const w = liveWeather(s.weather) ?? weather();
   const zones = zoneStats(s.traps).map((z) => `${z.zone} ${z.count}`).join(", ");
   return [
     `Name: ${s.user?.name}; role: ${s.user?.role}`,
@@ -39,7 +39,7 @@ function context(s: AppState): string {
     `WhatsApp linked: ${s.user?.whatsapp ? "yes" : "no"}; Ghost-Free sticker: ${s.sticker}; crew members: ${s.crew.length}`,
     `Ghost traps still on the seabed by zone: ${zones}`,
     `Today's challenges: ${dailyChallenges().map((c) => `${c.title} (+${c.points})`).join("; ")}`,
-    `Today's quiz done: ${s.quiz?.date ? "yes" : "no"}`,
+    `Today's quiz done: ${s.quiz?.date === dayKey() ? "yes" : "no"}`,
     `Weather: wind ${w.wind} kt, waves ${w.waves} m, ${w.shamal ? "SHAMAL WARNING" : "no warnings"}, safe to haul: ${w.safe ? "yes" : "no"}; high tide Mirfa ${w.mirfa.high}, Dalma ${w.dalma.high}`,
   ].join("\n");
 }

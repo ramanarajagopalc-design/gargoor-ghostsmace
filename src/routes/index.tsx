@@ -130,9 +130,9 @@ function HomePage() {
           <span className={`grid size-12 shrink-0 place-items-center rounded-2xl ${w.safe ? "bg-palm-soft text-palm" : "bg-coral/15 text-coral"}`}><Wind className="size-6" /></span>
         </div>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
-          <div className="rounded-2xl bg-secondary/70 py-2"><div className="font-bold">{w.wind} kt</div><div className="text-[11px] text-muted-foreground">{lw ? `${compass(lw.dir)} wind` : "NW wind"}</div></div>
-          <div className="rounded-2xl bg-secondary/70 py-2"><div className="font-bold">{w.waves} m</div><div className="text-[11px] text-muted-foreground">waves</div></div>
-          <div className="rounded-2xl bg-secondary/70 py-2"><div className="font-bold">{w.temp}°C</div><div className="text-[11px] text-muted-foreground">air</div></div>
+          <div className="rounded-2xl bg-secondary/70 py-2"><div dir="ltr" className="font-bold">{w.wind} kt</div><div className="text-[11px] text-muted-foreground">{lw ? `${compass(lw.dir)} wind` : "NW wind"}</div></div>
+          <div className="rounded-2xl bg-secondary/70 py-2"><div dir="ltr" className="font-bold">{w.waves} m</div><div className="text-[11px] text-muted-foreground">waves</div></div>
+          <div className="rounded-2xl bg-secondary/70 py-2"><div dir="ltr" className="font-bold">{w.temp}°C</div><div className="text-[11px] text-muted-foreground">air</div></div>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2 text-[13px]">
           <p className="flex items-center gap-1.5"><Waves className="size-4 text-sea" /> <b>Mirfa</b> high {w.mirfa.high} · low {w.mirfa.low}</p>

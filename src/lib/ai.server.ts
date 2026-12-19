@@ -20,16 +20,16 @@ export type AiResult<T> = { ok: true; data: T } | { ok: false; error: string };
 /** The app's built-in AI: Gemini through the Lovable AI Gateway, for both chat and photo checks. */
 export const BUILTIN_MODEL = "google/gemini-3.8-flash";
 
-/** Backup model on the owner's OpenRouter key, used only when the built-in AI cannot answer (for example out of credits).
- * It is OpenRouter's free router: it picks whichever free model is up. */
-export const BUILTIN_OPENROUTER_MODEL = "openrouter/free";
+/** Backup models on the owner's OpenRouter key, used only when the built-in AI cannot answer (for example out of credits).
+ * The owner's chosen model first, then OpenRouter's free router, which picks whichever free model is up. */
+export const BUILTIN_OPENROUTER_MODELS = ["nvidia/nemotron-3.5-super-vl:free", "openrouter/free"];
 
 type CustomConfig = Exclude<AiRequestConfig, { provider: "builtin" }>;
 
 /** The backup for the built-in AI: the owner's OpenRouter key, when one is saved. Read per request, never at module scope. */
-function builtinOpenRouter(): CustomConfig | null {
+function builtinOpenRouter(): CustomConfig[] {
   const apiKey = process.env["OPENROUTER_API_KEY"]?.trim();
-  return apiKey ? { provider: "openrouter", model: BUILTIN_OPENROUTER_MODEL, apiKey } : null;
+  return apiKey ? BUILTIN_OPENROUTER_MODELS.map((model): CustomConfig => ({ provider: "openrouter", model, apiKey })) : [];
 }
 
 const BUILTIN_DOWN = "The AI service could not answer just now.";
@@ -85,8 +85,7 @@ export async function askGuide(history: GuideTurn[], context: string, config: Ai
   if (config.provider !== "builtin") return askCustomGuide(config, history, instructions);
   const r = await askGateway([{ role: "system", content: instructions }, ...history.map((t): GatewayMessage => (t.role === "user" ? { role: "user", content: t.text } : { role: "assistant", content: t.text }))]);
   if (r.ok) return r;
-  const own = builtinOpenRouter();
-  if (own) {
+  for (const own of builtinOpenRouter()) {
     const backup = await askCustomGuide(own, history, instructions);
     if (backup.ok) return backup;
   }
@@ -102,8 +101,7 @@ export async function checkPhoto(image: string, expected: string, config: AiRequ
   ]);
   const verdict = r.ok ? parseVerdict(r.data, "The photo check") : r;
   if (verdict.ok) return verdict;
-  const own = builtinOpenRouter();
-  if (own) {
+  for (const own of builtinOpenRouter()) {
     const backup = await checkCustomPhoto(own, image, expected);
     if (backup.ok) return backup;
   }
