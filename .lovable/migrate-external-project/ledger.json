@@ -1,0 +1,58 @@
+[
+ {
+  "capability": "code",
+  "source": "code archive (earlier Lovable project)",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": null
+ },
+ {
+  "capability": "schema",
+  "source": "none (localStorage only)",
+  "outcome": "recreated in this project's Lovable Cloud from the archive's two migrations",
+  "status": "verified",
+  "next_action": null
+ },
+ {
+  "capability": "records",
+  "source": "none: source kept data on each device",
+  "outcome": "nothing to import",
+  "status": "accepted",
+  "next_action": null
+ },
+ {
+  "capability": "auth",
+  "source": "simulated sign-in, no real accounts",
+  "outcome": "replaced with email, Google and Lovable sign-in",
+  "status": "implemented",
+  "next_action": "Google and Lovable sign-in enabled here; verify with a real sign-in"
+ },
+ {
+  "capability": "AI (Ghost Guide, photo checks)",
+  "source": "Lovable AI Gateway",
+  "outcome": "preserve",
+  "status": "implemented",
+  "next_action": "Own-key flow checked with invalid keys only; needs one run with the user's real Gemini/OpenRouter key"
+ },
+ {
+  "capability": "schedule",
+  "source": "none",
+  "outcome": "new half-hourly weather refresh",
+  "status": "pending",
+  "next_action": "Half-hourly weather schedule is not recreated in this project; weather still refreshes when stale on page load"
+ },
+ {
+  "capability": "offline worker",
+  "source": "none",
+  "outcome": "new",
+  "status": "implemented",
+  "next_action": "Only active on the published app"
+ },
+ {
+  "capability": "secrets",
+  "source": "OPENROUTER_API_KEY (owner key for built-in AI)",
+  "outcome": "preserve",
+  "status": "pending",
+  "next_action": "Not set in this project: built-in guide answers on-device and photo checks use Lovable AI until the owner adds it"
+ }
+]
