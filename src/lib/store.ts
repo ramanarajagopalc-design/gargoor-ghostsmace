@@ -10,7 +10,7 @@ const KEY = "gargoor-ghosts-v1";
 let state: AppState | null = null;
 const listeners = new Set<() => void>();
 
-function fresh(theme: AppState["theme"] = "light", lang: AppState["lang"] = "en", design: AppState["design"] = "beach"): AppState {
+function fresh(theme: AppState["theme"] = "light", design: AppState["design"] = "beach"): AppState {
   const now = Date.now();
   return {
     v: 1,
@@ -24,7 +24,6 @@ function fresh(theme: AppState["theme"] = "light", lang: AppState["lang"] = "en"
     draft: null,
     syncedAt: null,
     theme,
-    lang,
     design,
     ai: { ...DEFAULT_AI_SETTINGS },
     points: 0,
@@ -149,7 +148,7 @@ export function loginDemo() {
     photo: status === "Detected" ? "sonar" : "hauled", method: status === "Detected" ? "fishfinder" : "hauled", notes: "", mine: true, queued: false, aiNote: null,
   });
   setState((s) => ({
-    ...fresh(s.theme, s.lang, s.design),
+    ...fresh(s.theme, s.design),
     easy: s.easy,
     weather: s.weather,
     traps: [mine("GG-2093", 0.1, "Detected", null, 24.2143, 53.4312, "Mirfa"), mine("GG-2087", 0.3, "Weighed", 18, 24.1761, 53.5024, "Mirfa"), mine("GG-2071", 5, "Weighed", 14, 24.3312, 53.2241, "Marawah"), ...seedTraps(now)],
@@ -175,7 +174,7 @@ export function loginDemo() {
 /** A real account signed in on this device. Shared data arrives with the first sync. */
 export function loginLive(u: { uid: string; name: string; email: string | null }) {
   setState((s) => ({
-    ...fresh(s.theme, s.lang, s.design),
+    ...fresh(s.theme, s.design),
     easy: s.easy,
     weather: s.weather,
     traps: [],
@@ -200,5 +199,5 @@ export function updateUser(patch: Partial<User>) {
 
 export function logout() {
   clearCustomApiKey();
-  setState((s) => ({ ...fresh(s.theme, s.lang, s.design), easy: s.easy, weather: s.weather }));
+  setState((s) => ({ ...fresh(s.theme, s.design), easy: s.easy, weather: s.weather }));
 }

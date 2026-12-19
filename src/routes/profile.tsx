@@ -112,7 +112,7 @@ function ProfilePage() {
         <div className="flex items-center gap-4">
           <div className="grid size-16 shrink-0 place-items-center rounded-full bg-sea-gradient font-display text-2xl font-semibold text-deep-foreground">{u.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</div>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-2xl font-semibold" data-keep>{u.name}</h1>
+            <h1 className="truncate text-2xl font-semibold">{u.name}</h1>
             <p className="text-sm text-muted-foreground">Rank #{myRank(s)} this month{u.demo ? " · Demo mode" : ""}</p>
           </div>
           <button type="button" aria-label="Change name" onClick={() => setNaming(true)} className="grid size-11 shrink-0 place-items-center rounded-full bg-secondary"><Pencil className="size-4" /></button>
@@ -263,14 +263,6 @@ function ProfilePage() {
       <section>
         <SectionTitle>Settings</SectionTitle>
         <div className="card-soft divide-y">
-          <div className="flex items-center justify-between gap-3 px-4 py-3 text-sm font-semibold">
-            <span>Language</span>
-            <div role="group" aria-label="Language" data-keep className="flex rounded-full bg-secondary p-1">
-              {(["en", "ar"] as const).map((l) => (
-                <button key={l} type="button" aria-pressed={s.lang === l} onClick={() => setState((x) => ({ ...x, lang: l }))} className={`h-9 rounded-full px-4 text-[13px] font-bold ${s.lang === l ? "bg-primary text-primary-foreground" : ""}`}>{l === "en" ? "English" : "العربية"}</button>
-              ))}
-            </div>
-          </div>
           <div className="px-4 py-3.5">
             <p className="text-sm font-semibold">App design</p>
             <div role="radiogroup" aria-label="App design" className="mt-2.5 grid grid-cols-4 gap-2">

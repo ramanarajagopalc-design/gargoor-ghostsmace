@@ -3,7 +3,6 @@ import { CloudUpload, Home, Map as MapIcon, MessageCircle, Plus, Trophy, Type, U
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { syncQueued } from "@/lib/actions";
 import { initStore, setState, useApp } from "@/lib/store";
-import { applyLang } from "@/lib/i18n";
 import { setupOffline } from "@/lib/pwa";
 import { startSync } from "@/lib/sync";
 import { DockForm } from "./DockForm";
@@ -60,10 +59,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (design) document.documentElement.dataset["design"] = design;
   }, [design]);
-  const lang = s?.lang;
-  useEffect(() => {
-    if (lang) applyLang(lang);
-  }, [lang]);
   useEffect(() => {
     if (online && s?.user) syncQueued();
   }, [online, s?.user]);

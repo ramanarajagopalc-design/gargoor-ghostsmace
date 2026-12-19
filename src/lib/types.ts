@@ -166,7 +166,6 @@ export interface AppState {
   draft: ReportDraft | null;
   syncedAt: string | null;
   theme: "light" | "dark";
-  lang: "en" | "ar";
   /** Colour design chosen in Settings. */
   design: Design;
   ai: AiSettings;

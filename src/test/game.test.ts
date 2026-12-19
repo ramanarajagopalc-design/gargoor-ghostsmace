@@ -8,7 +8,7 @@ const base = (over: Partial<AppState> = {}): AppState => ({
   user: { name: "Ahmed Al Marri", role: "fisher", email: null, phone: null, whatsapp: null, license: "", demo: true },
   onboarding: "done",
   easy: true, outbox: [], board: null, liveQuiz: null, weather: [], draft: null, syncedAt: null,
-  theme: "light", lang: "en", design: "beach",
+  theme: "light", design: "beach",
   ai: { provider: "builtin", model: "" },
   points: 1250,
   spent: 0,

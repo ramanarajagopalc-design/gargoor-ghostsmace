@@ -221,11 +221,6 @@
 /* Simple view: everything sized in rem grows, for easier reading on a moving boat. */
 html.easy { font-size: 112.5%; }
 
-/* Arabic (right-to-left): arrows that mean "next" or "back" point the other way. */
-[dir="rtl"] .lucide-chevron-right, [dir="rtl"] .lucide-arrow-left, [dir="rtl"] .lucide-arrow-right, [dir="rtl"] .lucide-log-out { transform: scaleX(-1); }
-[dir="rtl"] body { font-family: "Plus Jakarta Sans", "Noto Sans Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif; }
-[dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] .font-display { font-family: "Noto Sans Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif; letter-spacing: 0; }
-
 /* App designs, picked in Profile → Settings. Beach is the default above. */
 [data-design="mangrove"] {
   --background: oklch(0.972 0.016 125);

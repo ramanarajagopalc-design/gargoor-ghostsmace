@@ -1,5 +1,5 @@
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
-import { ArrowLeft, Building2, Fish, GraduationCap, Languages, Loader2, Mail, MessageCircle, Users } from "lucide-react";
+import { ArrowLeft, Building2, Fish, GraduationCap, Loader2, Mail, MessageCircle, Users } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -34,7 +34,6 @@ const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 const providerBtn = "flex h-12 w-full items-center justify-center gap-2.5 rounded-full border text-sm font-medium";
 
 export function Login() {
-  const lang = useStore().lang;
   const [mode, setMode] = useState<"home" | "signin" | "signup" | "forgot" | "sent">("home");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -99,9 +98,6 @@ export function Login() {
       <div className="relative h-[34dvh] min-h-56 overflow-hidden rounded-b-[2.5rem]">
         <img src={hero} alt="Shallow turquoise water and a dhow off Al Dhafra" fetchPriority="high" width={900} height={1200} className="size-full object-cover" />
         <div className="absolute inset-0 bg-linear-to-t from-deep/70 via-deep/5 to-transparent" />
-        <button type="button" data-keep onClick={() => setState((x) => ({ ...x, lang: x.lang === "ar" ? "en" : "ar" }))} aria-label="Change language" className="absolute end-4 top-4 flex h-10 items-center gap-2 rounded-full bg-background/90 px-4 text-sm font-bold text-foreground shadow-md">
-          <Languages className="size-4" /> {lang === "ar" ? "English" : "العربية"}
-        </button>
         <div className="absolute inset-x-6 bottom-6 flex items-end gap-3 text-deep-foreground">
           <LogoMark className="size-14 shrink-0 rounded-2xl ring-2 ring-background/40" />
           <div>
