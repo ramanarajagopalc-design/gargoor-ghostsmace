@@ -1,32 +1,25 @@
-# Gargoorghosts Mace
+# Gargoor Ghosts — Al Dhafra
 
-this is the code to our app i want u to edit and make some changes. Ok so rn it is quite front end heavy, we don't have a proper backnd. Make it, and make it so that it actually reflects different entries from different devices. A working leaderboard (like it actually records points of different real users), and prepare a couple different sets of questions for the daily quiz thing, that changes every day and add actual real weather updates link to a database that is live and updating and check every half hour, and anything else that is useful, but first focus on these core features, then add extra but never stop right in the middle i.e. don't ruin the app in the process of trying to do too much, ok lock in gang. What they suggested: The fishermen primarily suggested that we should definitely make reporting work with no signal at sea and also suggested making reporting anonymous by default. The fish seller also suggested making the app slightly easier to navigate especially for elder fishermen.
+A progressive web app that fights ghost fishing in Al Dhafra, Abu Dhabi: fishers report lost gargoor traps with GPS + photo, haul and weigh them at the dock, earn server-recorded points, and climb a monthly/quarterly/yearly leaderboard with real prizes — with wildlife sightings, daily quizzes, eco-challenges, volunteering and adopt-a-trap certificates around it. Reports are anonymous by default, exact locations are fuzzed to a ~2 km grid for public viewers, and a one-switch Simple view (bigger text, shorter home) makes it usable for elder fishermen.
 
-What we committed to change before the season starts:
+**Live app:** https://gargoorghosts-mace.lovable.app
+**Judges:** start with [JUDGES.md](./JUDGES.md) — proof screenshots, architecture, novelty and a plain list of what is live vs demo.
 
-Offline-capable reporting: drafts save without signal and sync when back on shore.
+## Features
 
-Anonymous reporting as the default option, removing the hesitation about reporting near others' spots.
-
-Simplifcation of the app's interface for easier navigation.
-
-We treat these three as our definition of "ready" for the Al Dhafra season.after building the app gimme link for downloading the zip file workspace . this is for a hackathon so do accordingly.
-
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://gargoorghosts-mace.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/b9fe606d-6c73-45c9-8cc1-f76d52e283b6).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- **Report a ghost trap** — GPS pin + photo, works offline (outbox syncs when signal returns), `GG-XXXXXX` report IDs, GPS-validated to UAE waters.
+- **Live map** — heatmap / pin / clean-zone views, time filters, patrol-route planner, per-role location fuzzing.
+- **Points that cannot be faked** — append-only server ledger, server-scored daily quiz (answers never sent to the client before submission), anti-farm caps, advisory-locked redemptions.
+- **Community layer** — daily quiz (10 themed sets), six rotating eco-challenges, wildlife sightings (dugong/turtle/dolphin), volunteering with canvas-drawn certificates, amnesty bins at four ports, adopt-a-trap for companies, Ghost-Free Boat sticker unlocking local discounts.
+- **Safety** — real weather + tide readings for Mirfa and Dalma (Open-Meteo, refreshed every 30 minutes through a secret-authenticated cron endpoint), 17-kt safe-to-haul threshold, shamal warning.
+- **Simple view** — one switch for bigger text and a shorter home screen, built for elder fishermen.
+- **WhatsApp** — in-app preview of the report-by-WhatsApp flow, with the full Business Cloud API wiring plan in `docs/whatsapp-bot.md`.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Built with [Lovable](https://lovable.dev) — every change made in the Lovable editor commits straight to this repository.
+
+Run locally (Node 20+, or Bun with the included lockfile):
 
 ```sh
 git clone <this-repository-url>
@@ -34,3 +27,17 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+- The committed `.env` contains **publishable** (anon) Supabase keys only; the service-role key and `LOVABLE_CRON_SECRET` are injected by hosting secrets.
+- The backend is defined by the SQL migrations in `drizzle/migrations/` (tables, RLS, triggers, RPCs, seeded quiz content) applied to a Supabase Postgres project.
+- `npm test` runs the Vitest suite (points rules, redemption, leaderboard integrity, tide math, daily rotation, routing, email/AI clients).
+
+## Community feedback → what we changed
+
+Feedback from the community and our own review set three priorities for this season — **all three are shipped in this repo**:
+
+1. **Offline-capable reporting** — reports made without signal are queued on the phone and sync automatically on reconnect (`src/lib/sync.ts`).
+2. **Anonymous reporting by default** — reports default to anonymous in the database and the UI, and exact positions are fuzzed for public viewers (`drizzle/migrations/0001_licence_public_view_board.sql`).
+3. **Simpler navigation for elder fishermen** — the Simple view switch in Profile: bigger text, shorter home (`src/routes/profile.tsx`).
+
+Next: wiring the WhatsApp webhook live per `docs/whatsapp-bot.md`, a dock-staff weigh-in console, and signing real partner businesses for the discount and amnesty programs.
