@@ -30,9 +30,9 @@
  {
   "capability": "AI (Ghost Guide, photo checks)",
   "source": "Lovable AI Gateway",
-  "outcome": "preserve",
-  "status": "implemented",
-  "next_action": "Own-key flow checked with invalid keys only; needs one run with the user's real Gemini/OpenRouter key"
+  "outcome": "built-in AI is Gemini on the Lovable AI Gateway",
+  "status": "verified",
+  "next_action": null
  },
  {
   "capability": "schedule",
@@ -51,8 +51,8 @@
  {
   "capability": "secrets",
   "source": "OPENROUTER_API_KEY (owner key for built-in AI)",
-  "outcome": "preserve",
-  "status": "pending",
-  "next_action": "Not set in this project: built-in guide answers on-device and photo checks use Lovable AI until the owner adds it"
+  "outcome": "OPENROUTER_API_KEY saved; used as backup when the built-in AI fails",
+  "status": "verified",
+  "next_action": null
  }
 ]

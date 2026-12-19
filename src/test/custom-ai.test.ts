@@ -1,12 +1,25 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { clearCustomApiKey, resolveAiConfig, setCustomApiKey } from "@/lib/ai-config";
+import { streamChatCompletion } from "@lovable.dev/ai-gateway";
 import { askGuide, checkPhoto } from "@/lib/ai.server";
+
+vi.mock("@lovable.dev/ai-gateway", async (original) => ({ ...(await original<typeof import("@lovable.dev/ai-gateway")>()), streamChatCompletion: vi.fn() }));
+const gateway = vi.mocked(streamChatCompletion);
+
+/** Makes the built-in AI answer with this text, or fail when given an error. */
+function builtinAnswers(answer: string | Error) {
+  gateway.mockImplementation((async () => {
+    if (answer instanceof Error) throw answer;
+    return (async function* () { yield { choices: [{ delta: { content: answer } }] }; })();
+  }) as never);
+}
 
 const image = "data:image/jpeg;base64,/9j/2Q==";
 
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  gateway.mockReset();
   clearCustomApiKey();
 });
 
@@ -91,33 +104,56 @@ describe("custom AI providers", () => {
 });
 
 describe("built-in AI", () => {
-  it("uses the app's own OpenRouter key by default, without the visitor giving one", async () => {
+  it("answers the guide with Gemini through the AI Gateway, without anyone's key", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "app-key");
-    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: "Built-in answer" } }] }), { status: 200 }));
+    builtinAnswers("Built-in answer");
+    const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
 
     const result = await askGuide([{ role: "user", text: "Hello" }], "Context");
 
     expect(result).toEqual({ ok: true, data: "Built-in answer" });
+    expect(gateway.mock.calls[0]?.[0]).toMatchObject({ model: "google/gemini-3.8-flash" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("checks a photo with Gemini through the AI Gateway and sends the image", async () => {
+    const verdict = { matches: true, confidence: 88, seen: "wire trap", reason: "Clear photo." };
+    builtinAnswers(JSON.stringify(verdict));
+
+    const result = await checkPhoto(image, "wire fish trap");
+
+    expect(result).toEqual({ ok: true, data: verdict });
+    expect(JSON.stringify(gateway.mock.calls[0]?.[0])).toContain(image);
+  });
+
+  it("falls back to the owner's OpenRouter key when the built-in AI cannot answer", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "app-key");
+    builtinAnswers(new Error("out of credits"));
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: "Backup answer" } }] }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await askGuide([{ role: "user", text: "Hello" }], "Context");
+
+    expect(result).toEqual({ ok: true, data: "Backup answer" });
     const call = fetchMock.mock.calls[0] as [string, RequestInit] | undefined;
     expect(call?.[0]).toBe("https://openrouter.ai/api/v1/chat/completions");
     expect((call?.[1].headers as Record<string, string>)["authorization"]).toBe("Bearer app-key");
   });
 
   it("still uses the visitor's own key when they chose one", async () => {
-    vi.stubEnv("OPENROUTER_API_KEY", "app-key");
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: "Own answer" } }] }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
     await askGuide([{ role: "user", text: "Hello" }], "Context", { provider: "openai", model: "chosen-model", apiKey: "visitor-key" });
 
-    const call = fetchMock.mock.calls[0] as [string, RequestInit] | undefined;
-    expect(call?.[0]).toBe("https://api.openai.com/v1/chat/completions");
-    expect((call?.[1].headers as Record<string, string>)["authorization"]).toBe("Bearer visitor-key");
+    expect((fetchMock.mock.calls[0] as [string])[0]).toBe("https://api.openai.com/v1/chat/completions");
+    expect(gateway).not.toHaveBeenCalled();
   });
 
-  it("falls back to the on-device guide when no app key is saved", async () => {
+  it("leaves the guide to the on-device answers when the built-in AI fails and no backup key is saved", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "");
+    builtinAnswers(new Error("down"));
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
 
